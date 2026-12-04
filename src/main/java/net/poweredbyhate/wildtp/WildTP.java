@@ -148,6 +148,7 @@ public class WildTP extends JavaPlugin {
                 .getPlugin("GriefPrevention"))).dataStore;
         } catch (Throwable rock) { dataaaastorege = null; }
         wb = getServer().getPluginManager().isPluginEnabled("WorldBorder");
+        TownyHook.setup();
     }
 
     public static void debug(Object o) {

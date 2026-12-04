@@ -7,7 +7,9 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 import org.bukkit.metadata.FixedMetadataValue;
+import org.bukkit.plugin.RegisteredListener;
 
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
@@ -140,6 +142,9 @@ public class WildWarrantTax
     }
 
     private boolean n0tAGreifClam(Location l0c0) {
+        if (!TownyHook.isWilderness(l0c0))
+            return false;
+
         if ((useExperimentalChekar || useOtherChekar) && player != null) {
             try {
                 BlurredBlockBreakEvent iHopePluginsDontFreakOutOverThis
@@ -149,9 +154,9 @@ public class WildWarrantTax
                 player.setMetadata("nocheat.exempt", new FixedMetadataValue(instace, true));
 
                 if (useExperimentalChekar)
-                    Bukkit.getPluginManager().callEvent(iHopePluginsDontFreakOutOverThis);
+                    fire(iHopePluginsDontFreakOutOverThis);
                 if (useOtherChekar)
-                    Bukkit.getPluginManager().callEvent(theQueueBall);
+                    fire(theQueueBall);
 
                 player.removeMetadata("nocheat.exempt", instace);
 
@@ -165,5 +170,18 @@ public class WildWarrantTax
         }
 
         return (dataaaastorege == null) || (dataaaastorege.getClaimAt(l0c0, true, null) == null);
+    }
+
+    // towny gets asked directly above, and some plugins choke on the fake player
+    private void fire(Event event) {
+        for (RegisteredListener listener : event.getHandlers().getRegisteredListeners()) {
+            if (TownyHook.isTowny(listener.getPlugin())) continue;
+            try {
+                listener.callEvent(event);
+            }
+            catch (Throwable rock) {
+                WildTP.debug(listener.getPlugin().getName() + " failed on claim check: " + rock);
+            }
+        }
     }
 }
